@@ -13,9 +13,11 @@ def main():
     screen = pygame.display.set_mode((SCREEN_WIDTH,SCREEN_HEIGHT))
     clock = pygame.time.Clock()
     dt = 0 # seconds
+    shots = pygame.sprite.Group()
     asteroids= pygame.sprite.Group()
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
+    Shot.containers = (shots, updatable,drawable)
     AsteroidField.containers = (updatable)
     Asteroid.containers = (asteroids,updatable, drawable)
     Player.containers = (updatable, drawable)
@@ -35,14 +37,26 @@ def main():
         #drawing all things onto the screen
         for thing in drawable:
             thing.draw(screen)
+        
+        #updating updatables
         updatable.update(dt)
 
+        # updating player delay timers
+        player.shoot_timer -= dt
+
         #checking for asteroid collisions
+        #end game loop if hit
+        # remove both shot and asteroid if collide
         for asteroid in asteroids:
             if asteroid.is_colliding(player):
                 print("Game over!")
                 running = False
-
+            for shot in shots:
+                if asteroid.is_colliding(shot):
+                    asteroid.split()
+                    shot.kill()
+                
+        
         #refreshing screen/setting FPS
         pygame.display.flip()
         dt = clock.tick(60)/1000
